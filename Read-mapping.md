@@ -10,7 +10,9 @@ All you need is the accession of the metagenome you wanna download from SRA.
 **Here's the command I used:**
 
 ```
-/home/alainarw/Tools/sratoolkit.2.9.2-centos_linux64/bin/fastq-dump -I ERX250271 -O ERX250271 --split-3 --gzip
+/home/alainarw/Tools/sratoolkit.2.9.2-centos_linux64/bin/fastq-dump \
+-I ERX250271 -O ERX250271 \
+--split-3 --gzip
 ```
 
 **The arguments/options**
@@ -56,7 +58,9 @@ I created a PBS script and submitted this as a job because it is time and resour
 
 **The command:**
 ```
-bowtie2 -p 32 -x all_jp -1 ERX556021_1.fastq.gz -2 ERX556021_2.fastq.gz -S ERX556021_mapped.sam
+bowtie2 -p 32 -x all_jp \
+-1 ERX556021_1.fastq.gz -2 ERX556021_2.fastq.gz \
+-S ERX556021_mapped.sam
 ```
 
 **The options:**
