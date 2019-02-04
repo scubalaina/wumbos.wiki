@@ -19,6 +19,7 @@ All you need is the accession of the metagenome you wanna download from SRA.
 * `--split-3` : breaks things up into the forward and reverse reads, rather than downloaded interleaved, paired reads.
 * `--gzip` : downloads the files compressed as a `.qz` file
 
+
 **The output:**
 
 Metagenomic reads split into forward and reverse read files `fastq.gz`. I.e. `ERX250271_1.fastq.gz` and `ERX250271_2.fastq.gz`
@@ -41,8 +42,12 @@ bowtie2-build jp_all_contigs.fasta all_jp > bowtie2.log
 
 To capture the std.out messages, I typed `> bowtie2.log`. But this is not required. Just lets you look at what exactly took place while the index was being built.
 
+**The output:**
+
+An index of the reference genomes/sequences to be mapped in a format that can be used by bowtie2 for mapping.
+
 ### 3. Running the mapping
-I created a PBS script and submitted this as a job because it is time and resource-intensive.
+I created a PBS script and submitted this as a job because it is time and resource-intensive. However, I only provided the code to run the mapping locally.
 
 **The inputs:**
 * bowtie index (see above)
@@ -59,3 +64,5 @@ bowtie2 -p 32 -x all_jp -1 ERX556021_1.fastq.gz -2 ERX556021_2.fastq.gz -S ERX55
 * `-x` corresponds to the index to be mapped to
 * `-1` and `-2` are the forward (1) and reverse (2) reads of the metagenome you are mapping from. can be fasta, fastq, or fastq.gz format
 * `S` is the name of the output file which will contain info on the reads mapped as a `.sam` file
+
+
