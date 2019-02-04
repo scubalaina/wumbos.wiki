@@ -1,17 +1,61 @@
-## Downloading metagenomes with fastq-dump
+_This read-mapping guide uses the SRA toolkit's fastq-dump to download metagenomes and bowtie2 to perform the read-mapping._
 
-### The inputs
+
+### 1. Downloading metagenomes with fastq-dump
+
+**The inputs**
 
 All you need is the accession of the metagenome you wanna download from SRA.
 
-### Here's the command I used:
+**Here's the command I used:**
 
 ```
 /home/alainarw/Tools/sratoolkit.2.9.2-centos_linux64/bin/fastq-dump -I ERX250271 -O ERX250271 --split-3 --gzip
 ```
 
-### The arguments/options
+**The arguments/options**
 * `-I` : input accession number
 * `-O` : name of output directory. call it whatever you want. i called mine the name of the accession
 * `--split-3` : breaks things up into the forward and reverse reads, rather than downloaded interleaved, paired reads.
 * `--gzip` : downloads the files compressed as a `.qz` file
+
+**The output:**
+
+Metagenomic reads split into forward and reverse read files `fastq.gz`. I.e. `ERX250271_1.fastq.gz` and `ERX250271_2.fastq.gz`
+
+....
+
+### 2. Building a bowtie2 index
+To perform the read-mapping, an index must be made of the genomes/sequences you want to map the reads to. In my case, I am mapping to the jumbo phage genomes (`jp_all_contigs.fasta`).
+
+**Input:** 
+* reference genomes/sequences in fasta format (i.e. `jp_all_contigs.fasta`)
+* index name (i.e. `all_jp`)
+
+**Command:**
+
+```
+bowtie2-build jp_all_contigs.fasta all_jp > bowtie2.log
+```
+**Options:**
+
+To capture the std.out messages, I typed `> bowtie2.log`. But this is not required. Just lets you look at what exactly took place while the index was being built.
+
+### 3. Running the mapping
+I created a PBS script and submitted this as a job because it is time and resource-intensive.
+
+**The inputs:**
+* bowtie index (see above)
+* metagenomic reads
+* name of output file
+
+**The command:**
+```
+bowtie2 -p 32 -x all_jp -1 ERX556021_1.fastq.gz -2 ERX556021_2.fastq.gz -S ERX556021_mapped.sam
+```
+
+**The options:**
+* `-p` corresponds to threads of computer to be used
+* `-x` corresponds to the index to be mapped to
+* `-1` and `-2` are the forward (1) and reverse (2) reads of the metagenome you are mapping from. can be fasta, fastq, or fastq.gz format
+* `S` is the name of the output file which will contain info on the reads mapped as a `.sam` file
